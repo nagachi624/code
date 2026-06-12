@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Chord Trainer Pro</title>
+  <style>
+    :root{
+      --bg:#0f1115; --card:#171a21; --card2:#20242d; --text:#f3f5f7; --muted:#aeb6c2;
+      --accent:#7bd88f; --accent2:#69a7ff; --danger:#ff6b6b; --line:#303642; --warn:#ffd166;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#0f1115,#141824);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .wrap{max-width:760px;margin:0 auto;padding:18px 14px 36px}
+    h1{font-size:26px;margin:8px 0 4px}
+    .sub{color:var(--muted);font-size:14px;margin-bottom:14px;line-height:1.5}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .startScreen{display:block}
+    .practiceScreen{display:none}
+    .dailyMenuScreen{display:none}
+    body.practice .startScreen{display:none}
+    body.practice .practiceScreen{display:block}
+    body.daily-menu .startScreen{display:none}
+    body.daily-menu .dailyMenuScreen{display:block}
+    .startButtons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+    .startButtons button{min-height:64px;font-size:17px}
+    .topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .backBtn{background:#2b313d}
+    .resultModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;align-items:center;justify-content:center;padding:18px}
+    .resultModal.show{display:flex}
+    .resultPanel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+    
+    button{border:0;border-radius:14px;padding:13px 12px;font-size:15px;font-weight:700;color:var(--text);background:var(--card2)}
+    button.active{background:var(--accent2);color:#07101f}
+    button.selected{outline:2px solid var(--accent);background:#263343}
+    button.correct{background:rgba(123,216,143,.28);outline:2px solid var(--accent)}
+    button.wrong{background:rgba(255,107,107,.25);outline:2px solid var(--danger)}
+    .card{background:rgba(23,26,33,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+    .modeTitle{font-size:15px;color:var(--muted);margin-bottom:8px}
+    .question{font-size:48px;font-weight:900;letter-spacing:.5px;margin:8px 0 12px}
+    .big{font-size:30px;font-weight:850;margin:8px 0}
+    .answer{display:none;border-top:1px solid var(--line);margin-top:14px;padding-top:14px;line-height:1.8}
+    .answer.show{display:block}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .pill{display:inline-block;background:#252b36;border:1px solid var(--line);border-radius:999px;padding:7px 10px;margin:3px;font-weight:700}
+    .ok{background:rgba(123,216,143,.16);border-color:rgba(123,216,143,.45)}
+    .bad{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.45)}
+    .warn{background:rgba(255,209,102,.15);border-color:rgba(255,209,102,.45)}
+    .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+    .buttonGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .buttonGrid button{font-size:13px;padding:12px 6px}
+    .degreeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .qualityGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    .qualitySection{width:100%;margin-top:10px}
+    .qualityHeading{font-size:13px;color:var(--muted);font-weight:800;margin:10px 0 6px}
+    .qualityGroup{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .qualityGroup button{font-size:13px;padding:12px 6px}
+    .qualityGroup button.on{background:var(--accent);color:#07101f}
+    .qualityPreview{display:none}
+    
+    .qualityGrid button{font-size:13px;padding:12px 6px}
+    .selectedBox{min-height:44px;background:#10131a;border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:10px}
+    .instantFeedback{font-size:22px;font-weight:900;margin-top:10px}
+    .small{font-size:13px;color:var(--muted);line-height:1.5}
+    .score{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:8px}
+    .resultBox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .resultItem{background:#10131a;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+    .resultNum{font-size:24px;font-weight:900}
+    .resultLabel{font-size:12px;color:var(--muted)}
+    input{width:100%;background:#10131a;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:18px}
+    .footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
+    .miniTabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+    .miniTabs button{font-size:13px;padding:10px}
+    .pianoWrap{width:100%;overflow-x:auto;padding:12px 0 4px}
+    .piano{
+      --white-count:8;
+      --black-w:clamp(30px,7vw,46px);
+      position:relative;
+      height:150px;
+      width:min(100%,680px);
+      min-width:300px;
+      margin:0 auto;
+    }
+    .whiteKeys{display:grid;grid-template-columns:repeat(8,1fr);height:150px;width:100%}
+    .whiteKey{position:relative;background:#f4f4f4;color:#111;border:1px solid #111;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:800;user-select:none;touch-action:manipulation}
+    .whiteKey.selected{background:#9ee6ad}
+    .blackKey{position:absolute;top:0;width:var(--black-w);height:92px;background:#111;color:#fff;border:1px solid #333;border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;font-size:11px;font-weight:800;z-index:2;user-select:none;touch-action:manipulation;transform:translateX(-50%)}
+    .blackKey.selected{background:#69a7ff;color:#07101f}
+    .black-cs{left:calc(100% / var(--white-count) * 1)}
+    .black-ds{left:calc(100% / var(--white-count) * 2)}
+    .black-fs{left:calc(100% / var(--white-count) * 4)}
+    .black-gs{left:calc(100% / var(--white-count) * 5)}
+    .black-as{left:calc(100% / var(--white-count) * 6)}
+    @media(max-width:520px){
+      .tabs{grid-template-columns:repeat(2,1fr)}
+      .question{font-size:42px}
+      .choices{grid-template-columns:1fr}
+      .buttonGrid,.degreeGrid,.qualityGrid,.qualityGroup{grid-template-columns:repeat(3,1fr)}
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Chord Trainer Pro</h1>
+  <div class="sub">コード名を見て実際に弾けるようになるための練習アプリ。特に <b>3rd と 7th</b> を重視。</div>
+
+  <div id="startScreen" class="startScreen">
+    <div class="card">
+      <div class="big">練習を選ぶ</div>
+      <div class="small">モードを選ぶと、問題画面だけに切り替わります。</div>
+      <div class="startButtons">
+        <button onclick="showDailyMenu()">毎日5分</button>
+        <button onclick="startMode('mixed')">総合練習</button>
+        <button onclick="startMode('review')">復習</button>
+        <button onclick="startMode('billy')">3rd・7th</button>
+        <button onclick="startMode('reverse')">逆引き</button>
+        <button onclick="startMode('ear')">耳トレ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dailyMenuScreen" class="dailyMenuScreen">
+    <div class="card">
+      <div class="topBar">
+        <button class="backBtn" onclick="backToHomeFromDailyMenu()">← 戻る</button>
+      </div>
+      <div class="big">毎日5分</div>
+      <div class="small">練習したいモードを選んでください。</div>
+      <div class="startButtons">
+        <button onclick="startDailyType('view')">見る練習</button>
+        <button onclick="startDailyType('degree')">度数で回答</button>
+        <button onclick="startDailyType('note')">実音で回答</button>
+        <button onclick="startDailyType('piano')">ピアノで回答</button>
+        <button onclick="startDailyType('interval')">度数→実音ボタン</button>
+        <button onclick="startDailyType('intervalPiano')">度数→実音ピアノ</button>
+        <button onclick="startDailyType('intervalFixed')">度数固定ボタン</button>
+        <button onclick="startDailyType('intervalFixedPiano')">度数固定ピアノ</button>
+        <button onclick="startDailyType('quality')">度数→コード</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="practiceScreen" class="practiceScreen">
+    <div class="topBar">
+      <button class="backBtn" onclick="finishPractice()">← 戻る</button>
+      <div class="score" style="flex:1">
+        <span id="modeLabel">コード → 構成音</span>
+        <span id="scoreLabel">0問 / 正解0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="dailySubMode" class="miniTabs">
+      <button id="dailyViewBtn" class="active" onclick="setDailyType('view')">見る練習</button>
+      <button id="dailyDegreeBtn" onclick="setDailyType('degree')">度数で回答</button>
+      <button id="dailyNoteBtn" onclick="setDailyType('note')">実音で回答</button>
+      <button id="dailyPianoBtn" onclick="setDailyType('piano')">ピアノで回答</button>
+      <button id="dailyIntervalBtn" onclick="setDailyType('interval')">度数→実音ボタン</button>
+      <button id="dailyIntervalPianoBtn" onclick="setDailyType('intervalPiano')">度数→実音ピアノ</button>
+      <button id="dailyIntervalFixedBtn" onclick="setDailyType('intervalFixed')">度数固定ボタン</button>
+      <button id="dailyIntervalFixedPianoBtn" onclick="setDailyType('intervalFixedPiano')">度数固定ピアノ</button>
+      <button id="dailyQualityBtn" onclick="setDailyType('quality')">度数→コード</button>
+    </div>
+
+    <div class="modeTitle" id="prompt">問題</div>
+    <div class="question" id="question">C7</div>
+
+    <div id="selectedBox" class="selectedBox" style="display:none"></div>
+    <div id="inputArea"></div>
+    <div class="row" id="choiceArea"></div>
+    <div class="answer" id="explanationArea"></div>
+
+    <div class="row">
+      <button id="checkBtn" onclick="checkAnswer()" style="display:none">判定</button>
+      <button onclick="revealAnswerInChoiceArea()">答えを見る</button>
+      <button onclick="nextQuestion()">次の問題</button>
+      <button id="clearBtn" onclick="clearSelected()" style="display:none">選択クリア</button>
+    </div>
+    <div class="answer" id="answer"></div>
+    <div id="resultArea"></div>
+    </div>
+  </div>
+
+  <div id="aboutCard" class="card">
+    <div class="big">狙い</div>
+    <div class="small">
+      Don't Let Me Down などで <b>E G# B D</b> が鳴った瞬間に <b>E7</b>、さらに <b>3rd = G# / 7th = D</b> と見える状態を目指す。
+      ロック、ソウル、R&B、ビートルズ系の鍵盤では、ルート + 3rd + 7th の理解がリターン大。
+    </div>
+  </div>
+
+  <div id="resultModal" class="resultModal">
+    <div class="resultPanel">
+      <div class="big">リザルト</div>
+      <div id="finalResultContent"></div>
+      <div class="row">
+        <button onclick="closeResultAndHome()">選択画面に戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">GitHub Pages用：このファイル名を index.html にしてアップロード</div>
+</div>
+
+<script>
+const NOTE_SHARP = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const NOTE_BUTTONS = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const NOTE_LABELS = {
+  "C":"C",
+  "Db":"C#/Db",
+  "D":"D",
+  "Eb":"D#/Eb",
+  "E":"E",
+  "F":"F",
+  "Gb":"F#/Gb",
+  "G":"G",
+  "Ab":"G#/Ab",
+  "A":"A",
+  "Bb":"A#/Bb",
+  "B":"B"
+};
+const PIANO_WHITE = ["C","D","E","F","G","A","B","C"];
+const PIANO_BLACKS = [
+  {note:"Db", cls:"black-cs"}, {note:"Eb", cls:"black-ds"},
+  {note:"Gb", cls:"black-fs"}, {note:"Ab", cls:"black-gs"}, {note:"Bb", cls:"black-as"}
+];
+const DEGREE_BUTTONS = ["1","b2","2","b3","3","4","b5","5","#5","b6","6/bb7","b7","7","9"];
+const INTERVAL_QUESTIONS = [
+  {degree:"1", int:0}, {degree:"b2", int:1}, {degree:"2", int:2},
+  {degree:"b3", int:3}, {degree:"3", int:4}, {degree:"4", int:5},
+  {degree:"b5", int:6}, {degree:"5", int:7}, {degree:"b6", int:8},
+  {degree:"6", int:9}, {degree:"b7", int:10}, {degree:"7", int:11}
+];
+const ENHARMONIC = {"Db":"C#","D#":"Eb","Gb":"F#","G#":"Ab","A#":"Bb","Cb":"B","B#":"C","E#":"F","Fb":"E"};
+const roots = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const qualities = [
+  {sym:"", name:"Major", degrees:["1","3","5"], ints:[0,4,7]},
+  {sym:"m", name:"Minor", degrees:["1","b3","5"], ints:[0,3,7]},
+  {sym:"aug", name:"Augmented", degrees:["1","3","#5"], ints:[0,4,8]},
+  {sym:"dim", name:"Diminished", degrees:["1","b3","b5"], ints:[0,3,6]},
+  {sym:"sus2", name:"Sus2", degrees:["1","2","5"], ints:[0,2,7]},
+  {sym:"sus4", name:"Sus4", degrees:["1","4","5"], ints:[0,5,7]},
+
+  {sym:"6", name:"Sixth", degrees:["1","3","5","6"], ints:[0,4,7,9]},
+  {sym:"m6", name:"Minor6", degrees:["1","b3","5","6"], ints:[0,3,7,9]},
+  {sym:"7", name:"Dominant7", degrees:["1","3","5","b7"], ints:[0,4,7,10]},
+  {sym:"maj7", name:"Major7", degrees:["1","3","5","7"], ints:[0,4,7,11]},
+  {sym:"m7", name:"Minor7", degrees:["1","b3","5","b7"], ints:[0,3,7,10]},
+  {sym:"mMaj7", name:"MinorMajor7", degrees:["1","b3","5","7"], ints:[0,3,7,11]},
+  {sym:"aug7", name:"Augmented7", degrees:["1","3","#5","b7"], ints:[0,4,8,10]},
+  {sym:"augMaj7", name:"AugmentedMajor7", degrees:["1","3","#5","7"], ints:[0,4,8,11]},
+  {sym:"dim7", name:"Diminished7", degrees:["1","b3","b5","bb7"], ints:[0,3,6,9]},
+  {sym:"m7b5", name:"Half diminished", degrees:["1","b3","b5","b7"], ints:[0,3,6,10]},
+  {sym:"7sus4", name:"SevenSus4", degrees:["1","4","5","b7"], ints:[0,5,7,10]},
+
+  {sym:"add9", name:"Add9", degrees:["1","3","5","9"], ints:[0,4,7,14]},
+  {sym:"madd9", name:"MinorAdd9", degrees:["1","b3","5","9"], ints:[0,3,7,14]},
+  {sym:"9", name:"Dominant9", degrees:["1","3","5","b7","9"], ints:[0,4,7,10,14]},
+  {sym:"maj9", name:"Major9", degrees:["1","3","5","7","9"], ints:[0,4,7,11,14]},
+  {sym:"m9", name:"Minor9", degrees:["1","b3","5","b7","9"], ints:[0,3,7,10,14]},
+  {sym:"6/9", name:"SixNine", degrees:["1","3","5","6","9"], ints:[0,4,7,9,14]},
+  {sym:"m6/9", name:"MinorSixNine", degrees:["1","b3","5","6","9"], ints:[0,3,7,9,14]},
+  {sym:"9sus4", name:"NineSus4", degrees:["1","4","5","b7","9"], ints:[0,5,7,10,14]},
+  {sym:"mMaj9", name:"MinorMajor9", degrees:["1","b3","5","7","9"], ints:[0,3,7,11,14]},
+  {sym:"aug9", name:"Augmented9", degrees:["1","3","#5","b7","9"], ints:[0,4,8,10,14]},
+  {sym:"augMaj9", name:"AugmentedMajor9", degrees:["1","3","#5","7","9"], ints:[0,4,8,11,14]}
+];
+
+const QUALITY_BUTTONS = [
+  {label:"Maj", sym:""},
+  {label:"Min", sym:"m"},
+  {label:"aug", sym:"aug"},
+  {label:"dim", sym:"dim"},
+  {label:"sus2", sym:"sus2"},
+  {label:"sus4", sym:"sus4"},
+
+  {label:"6", sym:"6"},
+  {label:"m6", sym:"m6"},
+  {label:"7", sym:"7"},
+  {label:"Maj7", sym:"maj7"},
+  {label:"m7", sym:"m7"},
+  {label:"mMaj7", sym:"mMaj7"},
+  {label:"aug7", sym:"aug7"},
+  {label:"augMaj7", sym:"augMaj7"},
+  {label:"dim7", sym:"dim7"},
+  {label:"m7b5", sym:"m7b5"},
+  {label:"7sus4", sym:"7sus4"},
+
+  {label:"add9", sym:"add9"},
+  {label:"madd9", sym:"madd9"},
+  {label:"9", sym:"9"},
+  {label:"Maj9", sym:"maj9"},
+  {label:"m9", sym:"m9"},
+  {label:"6/9", sym:"6/9"},
+  {label:"m6/9", sym:"m6/9"},
+  {label:"9sus4", sym:"9sus4"},
+  {label:"mMaj9", sym:"mMaj9"},
+  {label:"aug9", sym:"aug9"},
+  {label:"augMaj9", sym:"augMaj9"}
+];
+
+function qualityLabel(sym){
+  const found = QUALITY_BUTTONS.find(x => x.sym === sym);
+  return found ? found.label : sym;
+}
+
+const QUALITY_BASE_BUTTONS = [
+  {label:"Maj", value:""},
+  {label:"Min", value:"m"},
+  {label:"aug", value:"aug"},
+  {label:"dim", value:"dim"},
+  {label:"sus2", value:"sus2"},
+  {label:"sus4", value:"sus4"}
+];
+
+const QUALITY_ADD_BUTTONS = [
+  {label:"6", value:"6"},
+  {label:"7", value:"7"},
+  {label:"Maj7", value:"maj7"},
+  {label:"9", value:"9"},
+  {label:"11", value:"11"},
+  {label:"b5", value:"b5"},
+  {label:"#5", value:"#5"},
+  {label:"add9", value:"add9"}
+];
+
+function makeQualitySym(base, adds){
+  adds = [...adds];
+  const has = x => adds.includes(x);
+
+  // sus系
+  if(base==="sus4" && has("7") && has("9")) return "9sus4";
+  if(base==="sus4" && has("7")) return "7sus4";
+  if(base==="sus4" && has("9")) return "9sus4";
+
+  // dim系
+  if(base==="dim" && has("7")) return "dim7";
+
+  // m7b5 / half diminished
+  if(base==="m" && has("7") && has("b5")) return "m7b5";
+
+  // 6/9系
+  if(base==="m" && has("6") && has("9")) return "m6/9";
+  if(base==="" && has("6") && has("9")) return "6/9";
+
+  // 6系
+  if(base==="m" && has("6")) return "m6";
+  if(base==="" && has("6")) return "6";
+
+  // maj7系
+  if(base==="m" && has("maj7") && has("9")) return "mMaj9";
+  if(base==="m" && has("maj7")) return "mMaj7";
+  if(base==="aug" && has("maj7") && has("9")) return "augMaj9";
+  if(base==="aug" && has("maj7")) return "augMaj7";
+  if(base==="" && has("maj7") && has("9")) return "maj9";
+  if(base==="" && has("maj7")) return "maj7";
+
+  // aug dominant系
+  if(base==="aug" && has("7") && has("9")) return "aug9";
+  if(base==="aug" && has("7")) return "aug7";
+
+  // 9系：9ボタンは7thを含む9thコードとして扱う
+  // 例：Min + 9 = m9、Maj + 9 = 9
+  if(base==="m" && has("9")) return "m9";
+  if(base==="" && has("9")) return "9";
+
+  // add9系：7thを含めず9thを足す場合
+  if(base==="" && has("add9")) return "add9";
+  if(base==="m" && has("add9")) return "madd9";
+
+  // 7系
+  if(base==="m" && has("7")) return "m7";
+  if(base==="" && has("7")) return "7";
+
+  // altered triads
+  if(base==="" && has("b5")) return "b5";
+  if(base==="m" && has("b5")) return "dim";
+  if(base==="" && has("#5")) return "aug";
+
+  return base;
+}
+
+function selectedQualitySym(){
+  return makeQualitySym(qualitySelection.base, qualitySelection.adds);
+}
+
+let mode="daily", dailyType="view", questionType="view", current=null, currentInterval=null, fixedIntervalDegree="3", count=0, correct=0, selected=[];
+let qualitySelection = {base:"", adds:[]};
+let mixedStats = {total:0, correct:0};
+let reviewMistakes = [];
+let sessionStats = {total:0, correct:0};
+let practiceStarted = false;
+
+function norm(n){ return ENHARMONIC[n] || n; }
+function idx(root){ return NOTE_SHARP.indexOf(norm(root)); }
+function notes(root, q){ return q.ints.map(i => NOTE_SHARP[(idx(root)+i+12)%12]); }
+function noteFromInterval(root, interval){ return NOTE_SHARP[(idx(root)+interval+12)%12]; }
+function chordName(root,q){ return root + q.sym; }
+function noteLabel(note){ return NOTE_LABELS[note] || NOTE_LABELS[norm(note)] || note; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function getIntervalByDegree(degree){
+  return INTERVAL_QUESTIONS.find(x=>x.degree===degree) || INTERVAL_QUESTIONS.find(x=>x.degree==="3");
+}
+
+function showDailyMenu(){
+  document.body.classList.add("daily-menu");
+}
+
+function backToHomeFromDailyMenu(){
+  document.body.classList.remove("daily-menu");
+}
+
+function startDailyType(t){
+  document.body.classList.remove("daily-menu");
+  dailyType = t;
+  questionType = t;
+  startMode("daily");
+}
+
+function startMode(m){
+  practiceStarted = true;
+  sessionStats = {total:0, correct:0};
+  count = 0;
+  correct = 0;
+  if(m==="mixed") mixedStats = {total:0, correct:0};
+  document.body.classList.add("practice");
+  document.getElementById("aboutCard").style.display = "none";
+  setMode(m);
+}
+
+function finishPractice(){
+  const answered = sessionStats.total;
+  const rate = answered ? Math.round((sessionStats.correct / answered) * 100) : 0;
+  document.getElementById("finalResultContent").innerHTML = `
+    <div class="resultBox">
+      <div class="resultItem"><div class="resultNum">${answered}</div><div class="resultLabel">回答数</div></div>
+      <div class="resultItem"><div class="resultNum">${sessionStats.correct}</div><div class="resultLabel">正解</div></div>
+      <div class="resultItem"><div class="resultNum">${rate}%</div><div class="resultLabel">正答率</div></div>
+    </div>
+    <div class="small" style="margin-top:10px">復習リスト：${reviewMistakes.length}問</div>
+  `;
+  document.getElementById("resultModal").classList.add("show");
+}
+
+function closeResultAndHome(){
+  document.getElementById("resultModal").classList.remove("show");
+  document.body.classList.remove("practice");
+  document.body.classList.remove("daily-menu");
+  document.getElementById("aboutCard").style.display = "";
+  practiceStarted = false;
+  resetUI();
+}
+
+function setMode(m){
+  mode=m;
+  document.getElementById("dailySubMode").style.display = "none";
+  document.getElementById("modeLabel").textContent = {
+    daily:"毎日5分",
+    mixed:"総合練習",
+    review:"間違えた問題の復習",
+    billy:"3rd・7th特化",
+    reverse:"構成音 → コード名",
+    ear:"コードタイプを聴き分け"
+  }[m];
+  nextQuestion();
+}
+
+function normDegree(d){
+  if(!d) return d;
+  d = String(d).replace(/♭/g,"b").replace(/♯/g,"#").replace(/\s/g,"");
+  if(d==="6/bb7" || d==="bb7/6") return "6/bb7";
+  return d;
+}
+
+function degreeMatches(user, correct){
+  const u = normDegree(user);
+  const c = normDegree(correct);
+  if(u === c) return true;
+  // 入力ボタンはまとめるが、正解表示は 6 / bb7 を区別する
+  if(u === "6/bb7" && (c === "6" || c === "bb7")) return true;
+  return false;
+}
+
+function setDailyType(t){
+  dailyType=t;
+  questionType=t;
+  ["View","Degree","Note","Piano","Interval","IntervalPiano","IntervalFixed","IntervalFixedPiano","Quality"].forEach(x=>document.getElementById("daily"+x+"Btn").classList.remove("active"));
+  document.getElementById("daily"+t[0].toUpperCase()+t.slice(1)+"Btn").classList.add("active");
+  nextQuestion();
+}
+
+function makeQuestion(){
+  const root=pick(roots);
+  const q=pick(mode==="billy" ? qualities.filter(x=>x.ints.length>=4) : qualities);
+  return {root,q,name:chordName(root,q),notes:notes(root,q)};
+}
+
+function resetUI(){
+  selected=[];
+  qualitySelection = {base:"", adds:[]};
+  document.getElementById("answer").className="answer";
+  document.getElementById("choiceArea").style.display="flex";
+  document.getElementById("choiceArea").innerHTML="";
+  document.getElementById("explanationArea").innerHTML="";
+  document.getElementById("explanationArea").className="answer";
+  document.getElementById("inputArea").innerHTML="";
+  document.getElementById("selectedBox").style.display="none";
+  document.getElementById("selectedBox").innerHTML="";
+  document.getElementById("checkBtn").style.display="none";
+  document.getElementById("clearBtn").style.display="none";
+  document.getElementById("resultArea").innerHTML="";
+}
+
+
+function makeMixedQuestion(){
+  const types = ["degree","note","piano","interval","intervalPiano","quality"];
+  dailyType = pick(types);
+  questionType = dailyType;
+  return dailyType;
+}
+
+function saveMistake(expected){
+  const item = {
+    mode: mode,
+    dailyType: questionType,
+    root: current.root,
+    q: current.q,
+    name: current.name,
+    notes: current.notes ? [...current.notes] : [],
+    interval: currentInterval ? {...currentInterval} : null,
+    intervalAnswer: current.intervalAnswer || null,
+    userAnswer: questionType==="quality" ? [{sym:selectedQualitySym(), selection:{...qualitySelection}}] : [...selected],
+    expected: [...expected],
+    time: new Date().toLocaleString()
+  };
+  reviewMistakes.unshift(item);
+  if(reviewMistakes.length > 50) reviewMistakes.pop();
+}
+
+function loadReviewMistake(item){
+  dailyType = item.dailyType;
+  questionType = item.dailyType;
+  current = {
+    root: item.root,
+    q: item.q,
+    name: item.name,
+    notes: item.notes,
+    intervalAnswer: item.intervalAnswer
+  };
+  currentInterval = item.interval;
+  if(item.dailyType==="quality" && item.userAnswer && item.userAnswer[0] && item.userAnswer[0].selection){
+    qualitySelection = item.userAnswer[0].selection;
+  }
+}
+
+function showResult(){
+  if(mode !== "mixed") return;
+  const rate = mixedStats.total ? Math.round((mixedStats.correct / mixedStats.total) * 100) : 0;
+  document.getElementById("resultArea").innerHTML = `
+    <div class="resultBox">
+      <div class="resultItem"><div class="resultNum">${mixedStats.total}</div><div class="resultLabel">回答数</div></div>
+      <div class="resultItem"><div class="resultNum">${mixedStats.correct}</div><div class="resultLabel">正解</div></div>
+      <div class="resultItem"><div class="resultNum">${rate}%</div><div class="resultLabel">正答率</div></div>
+    </div>`;
+}
+
+function reviewEmpty(){
+  resetUI();
+  document.getElementById("prompt").textContent="復習する問題がありません";
+  document.getElementById("question").textContent="OK";
+  document.getElementById("answer").innerHTML='<div class="small">総合練習や毎日5分で間違えると、ここに問題が貯まります。</div>';
+  document.getElementById("answer").className="answer show";
+}
+
+function nextQuestion(){
+  count++;
+  document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
+  resetUI();
+
+  if(mode==="daily"){
+    questionType = dailyType;
+  }
+
+  if(mode==="mixed"){
+    makeMixedQuestion();
+  }
+
+  if(mode==="review"){
+    if(reviewMistakes.length === 0){
+      reviewEmpty();
+      return;
+    }
+    loadReviewMistake(reviewMistakes[0]);
+  } else {
+    current=makeQuestion();
+  }
+
+  if(mode==="daily" || mode==="mixed" || mode==="review"){
+    if(dailyType !== "interval"){
+      document.getElementById("question").textContent=current.name;
+    }
+
+    if(dailyType==="view"){
+      document.getElementById("prompt").textContent="問題：このコードの度数と構成音は？";
+    } else if(dailyType==="degree"){
+      document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "このコードの度数を順番に選ぼう";
+      makeButtons(DEGREE_BUTTONS, "degree");
+    } else if(dailyType==="note"){
+      document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + (mode==="daily" ? "このコードの実音を順番に選ぼう" : "このコードの実音を選ぼう");
+      makeButtons(NOTE_BUTTONS, "note");
+    } else if(dailyType==="piano"){
+      document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "鍵盤でこのコードの構成音を押そう";
+      makePiano();
+    } else if(dailyType==="interval"){
+      if(mode !== "review"){
+        currentInterval = pick(INTERVAL_QUESTIONS);
+        current.root = pick(roots);
+        current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
+      }
+      document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "ルートから指定された度数上の実音は？";
+      document.getElementById("question").innerHTML=`${current.root} <span style="font-size:28px;color:var(--muted)">${currentInterval.degree}</span>`;
+      makeButtons(NOTE_BUTTONS, "note");
+    } else if(dailyType==="intervalPiano"){
+      if(mode !== "review"){
+        currentInterval = pick(INTERVAL_QUESTIONS);
+        current.root = pick(roots);
+        current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
+      }
+      document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "鍵盤で、指定された度数上の実音を押そう";
+      document.getElementById("question").innerHTML=`${current.root} <span style="font-size:28px;color:var(--muted)">${currentInterval.degree}</span>`;
+      makePiano();
+    } else if(dailyType==="intervalFixed"){
+      currentInterval = getIntervalByDegree(fixedIntervalDegree);
+      current.root = pick(roots);
+      current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
+      document.getElementById("prompt").textContent = `度数固定：${fixedIntervalDegree}度の実音をボタンで答えよう`;
+      document.getElementById("question").innerHTML=`${makeFixedIntervalChooser()}<div style="margin-top:14px">${current.root} <span style="font-size:28px;color:var(--muted)">${currentInterval.degree}</span></div>`;
+      makeButtons(NOTE_BUTTONS, "note");
+      document.getElementById("checkBtn").style.display="none";
+    } else if(dailyType==="intervalFixedPiano"){
+      currentInterval = getIntervalByDegree(fixedIntervalDegree);
+      current.root = pick(roots);
+      current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
+      document.getElementById("prompt").textContent = `度数固定：${fixedIntervalDegree}度の実音を鍵盤で答えよう`;
+      document.getElementById("question").innerHTML=`${makeFixedIntervalChooser()}<div style="margin-top:14px">${current.root} <span style="font-size:28px;color:var(--muted)">${currentInterval.degree}</span></div>`;
+      makePiano();
+      document.getElementById("checkBtn").style.display="none";
+    } else if(dailyType==="quality"){
+      document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "この度数のコード種類は？";
+      document.getElementById("question").innerHTML=current.q.degrees.map(d=>`<span class="pill">${d}</span>`).join("");
+      makeQualityButtons();
+    }
+  } else if(mode==="billy"){
+    document.getElementById("prompt").textContent="問題：3rd と 7th は？";
+    document.getElementById("question").textContent=current.name;
+    makeButtons(NOTE_BUTTONS, "note");
+  } else if(mode==="reverse"){
+    document.getElementById("prompt").textContent="問題：この構成音のコード名は？";
+    document.getElementById("question").textContent=current.notes.join(" ");
+    document.getElementById("inputArea").innerHTML='<input id="reverseInput" placeholder="例：C7">';
+    document.getElementById("choiceArea").innerHTML='<button onclick="checkReverse()">判定</button>';
+  } else if(mode==="ear"){
+    const qs=qualities.filter(x=>["7","maj7","m7"].includes(x.sym));
+    current={root:pick(roots),q:pick(qs)};
+    current.name=chordName(current.root,current.q); current.notes=notes(current.root,current.q);
+    document.getElementById("prompt").textContent="問題：鳴ったコードタイプは？";
+    document.getElementById("question").textContent="♪";
+    document.getElementById("choiceArea").innerHTML=`
+      <button onclick="playChord()">鳴らす</button>
+      <button onclick="checkEar('maj7')">Major7</button>
+      <button onclick="checkEar('m7')">Minor7</button>
+      <button onclick="checkEar('7')">Dominant7</button>`;
+  }
+}
+
+function isFixedIntervalMode(){
+  return (mode==="daily" || mode==="mixed" || mode==="review") &&
+    (questionType==="intervalFixed" || questionType==="intervalFixedPiano");
+}
+
+function answerFixedInterval(note){
+  if(!isFixedIntervalMode()) return false;
+
+  selected = [note];
+  const expected = [current.intervalAnswer];
+  const ok = sameArray(selected, expected);
+
+  sessionStats.total++;
+  if(ok) sessionStats.correct++;
+
+  if(ok){
+    correct++;
+    document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
+    document.getElementById("answer").innerHTML = `
+      <div class="instantFeedback ok">正解！ ${noteLabel(note)}</div>
+    `;
+    document.getElementById("answer").className="answer show";
+    setTimeout(()=>nextQuestion(), 450);
+  } else {
+    showAnswer(`<div class="pill bad">惜しい！</div>
+      <div><b>あなたの答え：</b><span class="pill bad">${noteLabel(note)}</span></div>
+      <div><b>正解：</b><span class="pill ok">${noteLabel(current.intervalAnswer)}</span></div>`);
+    showExplanationInChoiceArea();
+  }
+  return true;
+}
+
+function makeFixedIntervalChooser(){
+  const buttons = INTERVAL_QUESTIONS.map(x =>
+    `<button class="${x.degree===fixedIntervalDegree ? 'on' : ''}" onclick="setFixedInterval('${x.degree}')">${x.degree}</button>`
+  ).join("");
+
+  return `<div class="qualitySection">
+    <div class="qualityHeading">出題する度数を選択</div>
+    <div class="qualityGroup">${buttons}</div>
+  </div>`;
+}
+
+function setFixedInterval(degree){
+  fixedIntervalDegree = degree;
+  nextQuestion();
+}
+
+function makePiano(){
+  document.getElementById("selectedBox").style.display="block";
+  document.getElementById("checkBtn").style.display="inline-block";
+  document.getElementById("clearBtn").style.display="inline-block";
+
+  const whites = PIANO_WHITE.map((n,i)=>{
+    const idNote = i===7 ? "C" : n;
+    const label = noteLabel(idNote);
+    return `<div class="whiteKey" data-note="${idNote}" onclick="togglePiano('${idNote}')">${label}</div>`;
+  }).join("");
+
+  const blacks = PIANO_BLACKS.map(k =>
+    `<div class="blackKey ${k.cls}" data-note="${k.note}" onclick="togglePiano('${k.note}')">${noteLabel(k.note)}</div>`
+  ).join("");
+
+  document.getElementById("choiceArea").innerHTML = `
+    <div class="pianoWrap" style="width:100%">
+      <div class="piano">
+        <div class="whiteKeys">${whites}</div>
+        ${blacks}
+      </div>
+    </div>`;
+  updateQualityPreview && typeof updateQualityPreview === "function" ? updateQualityPreview() : null;
+  updateSelectedBox();
+}
+
+function togglePiano(note){
+  if(answerFixedInterval(note)) return;
+  const n = norm(note);
+  const exists = selected.map(norm).includes(n);
+  if(exists){
+    selected = selected.filter(x => norm(x) !== n);
+  } else {
+    selected.push(note);
+    playSingleNote(note);
+  }
+  document.querySelectorAll("[data-note]").forEach(el=>{
+    el.classList.toggle("selected", selected.map(norm).includes(norm(el.dataset.note)));
+  });
+  updateSelectedBox();
+}
+
+function makeQualityButtons(){
+  document.getElementById("selectedBox").style.display="block";
+  document.getElementById("checkBtn").style.display="inline-block";
+  document.getElementById("clearBtn").style.display="inline-block";
+  document.getElementById("choiceArea").innerHTML = `
+    <div class="qualitySection">
+      <div class="qualityHeading">コードの土台</div>
+      <div class="qualityGroup">
+        ${QUALITY_BASE_BUTTONS.map(q=>`<button data-qbase="${q.value}" onclick="selectQualityBase('${q.value}')">${q.label}</button>`).join("")}
+      </div>
+
+      <div class="qualityHeading">追加・変化音・テンション</div>
+      <div class="qualityGroup">
+        ${QUALITY_ADD_BUTTONS.map(q=>`<button data-qadd="${q.value}" onclick="toggleQualityAdd('${q.value}')">${q.label}</button>`).join("")}
+      </div>
+
+    </div>`;
+  updateQualityPreview();
+  updateSelectedBox();
+}
+
+function selectQualityBase(base){
+  qualitySelection.base = base;
+  updateQualityPreview();
+  updateSelectedBox();
+}
+
+function toggleQualityAdd(add){
+  if(qualitySelection.adds.includes(add)){
+    qualitySelection.adds = qualitySelection.adds.filter(x=>x!==add);
+  } else {
+    qualitySelection.adds.push(add);
+  }
+  updateQualityPreview();
+  updateSelectedBox();
+}
+
+function updateQualityPreview(){
+  document.querySelectorAll("[data-qbase]").forEach(btn=>{
+    btn.classList.toggle("on", btn.dataset.qbase === qualitySelection.base);
+  });
+  document.querySelectorAll("[data-qadd]").forEach(btn=>{
+    btn.classList.toggle("on", qualitySelection.adds.includes(btn.dataset.qadd));
+  });
+}
+
+function selectQuality(sym,label){
+  qualitySelection = {base:sym, adds:[]};
+  selected = [{sym:sym,label:label}];
+  updateSelectedBox();
+}
+
+function makeButtons(items, kind){
+  document.getElementById("selectedBox").style.display="block";
+  document.getElementById("checkBtn").style.display="inline-block";
+  document.getElementById("clearBtn").style.display="inline-block";
+  const cls = kind==="degree" ? "degreeGrid" : "buttonGrid";
+  document.getElementById("choiceArea").innerHTML = `<div class="${cls}" style="width:100%">` +
+    items.map(x=>`<button onclick="selectToken('${x}')">${kind==="note" ? noteLabel(x) : x}</button>`).join("") +
+    `</div>`;
+  updateSelectedBox();
+}
+
+function selectToken(x){
+  if(answerFixedInterval(x)) return;
+  selected.push(x);
+  updateSelectedBox();
+}
+
+function displayToken(x){
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+  if(t==="quality"){
+    return typeof x === "object" ? x.label : qualityLabel(x);
+  }
+  if(t==="note" || t==="piano" || t==="interval" || t==="intervalPiano" || t==="intervalFixed" || t==="intervalFixedPiano" || mode==="billy"){
+    return noteLabel(x);
+  }
+  return x;
+}
+
+function clearSelected(){
+  selected=[];
+  qualitySelection = {base:"", adds:[]};
+  document.querySelectorAll("[data-note]").forEach(el=>el.classList.remove("selected"));
+  updateSelectedBox();
+}
+
+function updateSelectedBox(){
+  const box=document.getElementById("selectedBox");
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+
+  if(t==="quality"){
+    box.innerHTML = `<span class="pill">${qualityLabel(selectedQualitySym())}</span>`;
+    return;
+  }
+
+  box.innerHTML = selected.length
+    ? selected.map(x=>`<span class="pill">${displayToken(x)}</span>`).join("")
+    : `<span class="small">ここに選んだ答えが並びます</span>`;
+}
+
+function sameArray(a,b){
+  if(a.length!==b.length) return false;
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+  if(t === "degree"){
+    return a.every((x,i)=>degreeMatches(x, b[i]));
+  }
+  return a.every((x,i)=>norm(x)===norm(b[i]));
+}
+
+function sameNoteSet(a,b){
+  if(a.length!==b.length) return false;
+  const aa = a.map(norm).sort();
+  const bb = b.map(norm).sort();
+  return aa.every((x,i)=>x===bb[i]);
+}
+
+function isAnswerCorrect(selectedAnswer, expectedAnswer){
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+
+  // ピアノ回答は、鍵盤を押す順番ではなく「押した音の集合」で判定する
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="piano"){
+    return sameNoteSet(selectedAnswer, expectedAnswer);
+  }
+
+  // 総合練習・復習の実音回答も、順番違いで不正解にしない
+  if((mode==="mixed" || mode==="review") && t==="note"){
+    return sameNoteSet(selectedAnswer, expectedAnswer);
+  }
+
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="quality"){
+    if(expectedAnswer.length!==1) return false;
+    return selectedQualitySym() === expectedAnswer[0];
+  }
+
+  // 度数→実音は単音なので通常判定
+  return sameArray(selectedAnswer, expectedAnswer);
+}
+
+function expectedAnswer(){
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="degree") return current.q.degrees;
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="note") return current.notes;
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="piano") return current.notes;
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="interval") return [current.intervalAnswer];
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="intervalPiano") return [current.intervalAnswer];
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="intervalFixed") return [current.intervalAnswer];
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="intervalFixedPiano") return [current.intervalAnswer];
+  if((mode==="daily" || mode==="mixed" || mode==="review") && t==="quality") return [current.q.sym];
+  if(mode==="billy") return [current.notes[1], current.notes[3]];
+  return [];
+}
+
+function noteSetKey(arr){
+  return arr.map(norm).sort().join("-");
+}
+
+function inferChordFromNotes(answerNotes){
+  if(!answerNotes || answerNotes.length < 2) return null;
+  const answerKey = noteSetKey(answerNotes);
+
+  let exact = null;
+  for(const r of roots){
+    for(const q of qualities){
+      const ns = notes(r, q);
+      if(ns.length === answerNotes.length && noteSetKey(ns) === answerKey){
+        exact = {name: chordName(r,q), root:r, q:q, notes:ns, match:"exact"};
+        return exact;
+      }
+    }
+  }
+
+  let best = null;
+  for(const r of roots){
+    for(const q of qualities){
+      const ns = notes(r, q);
+      const a = answerNotes.map(norm);
+      const b = ns.map(norm);
+      const hit = a.filter(x => b.includes(x)).length;
+      const extra = a.filter(x => !b.includes(x)).length;
+      const missing = b.filter(x => !a.includes(x)).length;
+      const score = hit * 2 - extra - missing;
+      if(!best || score > best.score){
+        best = {name: chordName(r,q), root:r, q:q, notes:ns, score, match:"near", hit, extra, missing};
+      }
+    }
+  }
+  return best;
+}
+
+function inferChordFromDegrees(answerDegrees){
+  if(!answerDegrees || answerDegrees.length < 2) return null;
+  for(const q of qualities){
+    if(q.degrees.length === answerDegrees.length && answerDegrees.every((d,i)=>degreeMatches(d, q.degrees[i]))){
+      return {name: current.root + q.sym, root: current.root, q:q, notes:notes(current.root,q), match:"exact"};
+    }
+  }
+  return null;
+}
+
+function diffHtml(userArr, correctArr){
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+  let extras, missing;
+
+  if(t === "degree"){
+    extras = userArr.filter(x => !correctArr.some(c => degreeMatches(x, c)));
+    missing = correctArr.filter(c => !userArr.some(x => degreeMatches(x, c)));
+  } else {
+    const userNorm = userArr.map(norm);
+    const correctNorm = correctArr.map(norm);
+    extras = userArr.filter(x => !correctNorm.includes(norm(x)));
+    missing = correctArr.filter(x => !userNorm.includes(norm(x)));
+  }
+
+  let html = "";
+  if(extras.length){
+    html += `<div><b>余分に入っている音/度数：</b>${extras.map(x=>`<span class="pill bad">${displayToken(x)}</span>`).join("")}</div>`;
+  }
+  if(missing.length){
+    html += `<div><b>足りない音/度数：</b>${missing.map(x=>`<span class="pill warn">${displayToken(x)}</span>`).join("")}</div>`;
+  }
+  return html || `<div class="small">並び順だけが違う可能性があります。</div>`;
+}
+
+function userChordInsight(expected, ok){
+  if(ok) return "";
+
+  if((mode==="daily" || mode==="mixed" || mode==="review") && questionType==="quality"){
+    return `
+      <div style="margin-top:10px"><b>あなたの回答：</b><span class="pill warn">${qualityLabel(selectedQualitySym())}</span></div>
+      <div><b>正解のコード種類：</b><span class="pill ok">${qualityLabel(current.q.sym)}</span></div>
+      <div><b>度数：</b>${current.q.degrees.map(d=>`<span class="pill">${d}</span>`).join("")}</div>
+      <div><b>例：</b><span class="pill">${current.name}</span></div>
+    `;
+  }
+
+  if((mode==="daily" || mode==="mixed" || mode==="review") && questionType==="quality"){
+    ans.innerHTML = `
+      ${extra}
+      <div><b>問題：</b>${current.q.degrees.map(d=>`<span class="pill">${d}</span>`).join("")}</div>
+      <div><b>答え：</b><span class="pill ok">${qualityLabel(current.q.sym)}</span></div>
+      <div><b>例：</b><span class="pill">${current.name}</span></div>
+      <div class="small">度数の形からコード種類を見分ける練習です。例：m7b5 は「Min」+「7」+「b5」、6 は「Maj」+「6」、aug7 は「aug」+「7」。</div>
+    `;
+    ans.className="answer show";
+    return;
+  }
+
+  if((mode==="daily" || mode==="mixed" || mode==="review") && (questionType==="interval" || questionType==="intervalPiano" || questionType==="intervalFixed" || questionType==="intervalFixedPiano")){
+    return `
+      <div style="margin-top:10px"><b>考え方：</b><span class="pill">${current.root}</span> から <span class="pill">${currentInterval.degree}</span> 上</div>
+      <div><b>答え：</b><span class="pill ok">${noteLabel(current.intervalAnswer)}</span></div>
+      ${diffHtml(selected, expected)}
+    `;
+  }
+
+  if((mode==="daily" || mode==="mixed" || mode==="review") && (questionType==="note" || questionType==="piano")){
+    const inferred = inferChordFromNotes(selected);
+    if(!inferred) return "";
+    return `
+      <div style="margin-top:10px"><b>あなたの回答はコードでいうと：</b><span class="pill warn">${inferred.name}</span></div>
+      <div><b>${inferred.name} の構成音：</b>${inferred.notes.map(x=>`<span class="pill">${noteLabel(x)}</span>`).join("")}</div>
+      ${diffHtml(selected, expected)}
+    `;
+  }
+
+  if((mode==="daily" || mode==="mixed" || mode==="review") && questionType==="degree"){
+    const inferred = inferChordFromDegrees(selected);
+    if(!inferred) return `
+      <div style="margin-top:10px"><b>あなたの度数：</b>${selected.map(x=>`<span class="pill warn">${x}</span>`).join("")}</div>
+      <div class="small">この度数セットは、今の登録コードタイプには完全一致しませんでした。6/bb7 は入力上は同じボタンですが、正解表示ではコード上の役割に合わせて 6 または bb7 と表示します。</div>
+    `;
+    return `
+      <div style="margin-top:10px"><b>あなたの回答はコードでいうと：</b><span class="pill warn">${inferred.name}</span></div>
+      <div><b>${inferred.name} の度数：</b>${inferred.q.degrees.map(x=>`<span class="pill">${x}</span>`).join("")}</div>
+      <div><b>${inferred.name} の構成音：</b>${inferred.notes.map(x=>`<span class="pill">${noteLabel(x)}</span>`).join("")}</div>
+      ${diffHtml(selected, expected)}
+    `;
+  }
+
+  if(mode==="billy"){
+    return `
+      <div style="margin-top:10px"><b>あなたの 3rd・7th：</b>${selected.map(x=>`<span class="pill warn">${x}</span>`).join("")}</div>
+      ${diffHtml(selected, expected)}
+    `;
+  }
+
+  return "";
+}
+
+function revealAnswerInChoiceArea(){
+  showAnswer();
+  showExplanationInChoiceArea();
+}
+
+function showExplanationInChoiceArea(){
+  const choice = document.getElementById("choiceArea");
+  const explanation = document.getElementById("explanationArea");
+  const answer = document.getElementById("answer");
+
+  choice.style.display = "none";
+  explanation.innerHTML = answer.innerHTML;
+  explanation.className = "answer show";
+  answer.innerHTML = "";
+  answer.className = "answer";
+  document.getElementById("checkBtn").style.display = "none";
+  document.getElementById("clearBtn").style.display = "none";
+}
+
+function checkAnswer(){
+  // 念のため、現在のコード名を root + quality から再生成してズレを防ぐ
+  if(current && current.q && current.root && questionType!=="interval" && questionType!=="intervalPiano" && questionType!=="intervalFixed" && questionType!=="intervalFixedPiano"){
+    current.name = chordName(current.root, current.q);
+    current.notes = notes(current.root, current.q);
+  }
+
+  const expected=expectedAnswer();
+  const ok=isAnswerCorrect(selected, expected);
+
+  sessionStats.total++;
+  if(ok) sessionStats.correct++;
+
+  if(mode==="mixed"){
+    mixedStats.total++;
+    if(ok) mixedStats.correct++;
+  }
+
+  if(ok){
+    correct++;
+    if(mode==="review") reviewMistakes.shift();
+  } else {
+    if(mode==="daily" || mode==="mixed") saveMistake(expected);
+  }
+
+  document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
+  showAnswer(`<div class="${ok?'pill ok':'pill bad'}">${ok?'正解！':'惜しい！'}</div>
+    <div><b>あなたの答え：</b>${questionType==="quality" ? `<span class="pill">${qualityLabel(selectedQualitySym())}</span>` : (selected.map(x=>`<span class="pill">${displayToken(x)}</span>`).join("") || "未選択")}</div>
+    <div><b>正解：</b>${expected.map(x=>`<span class="pill ok">${questionType==="quality" ? qualityLabel(x) : displayToken(x)}</span>`).join("")}</div>
+    ${userChordInsight(expected, ok)}
+    ${mode==="review" && ok ? '<div class="small">正解したので復習リストから外しました。</div>' : ''}
+    ${!ok && (mode==="daily" || mode==="mixed") ? '<div class="small">この問題を復習タブに追加しました。</div>' : ''}`);
+  showExplanationInChoiceArea();
+  showResult();
+}
+
+function degreeExplanationHtml(){
+  if(!current || !current.q) return "";
+  const hasBb7 = current.q.degrees.includes("bb7");
+  const has6 = current.q.degrees.includes("6");
+  if(!hasBb7 && !has6) return "";
+
+  if(hasBb7){
+    return `<div class="small" style="margin-top:8px">
+      <b>6 と bb7 について：</b>
+      このコードでは実音としては 6度と同じ高さですが、ディミニッシュ7thコード内では理論上 <b>bb7</b> と呼びます。
+      入力は <b>6/bb7</b> ボタンでOKです。
+    </div>`;
+  }
+
+  return `<div class="small" style="margin-top:8px">
+    <b>6 と bb7 について：</b>
+    このコードでは役割としては <b>6</b> です。bb7 と同じ高さになることがありますが、コード内での役割が違います。
+  </div>`;
+}
+
+function showAnswer(extra=""){
+  const ans=document.getElementById("answer");
+
+  if((mode==="daily" || mode==="mixed" || mode==="review") && (questionType==="interval" || questionType==="intervalPiano" || questionType==="intervalFixed" || questionType==="intervalFixedPiano")){
+    ans.innerHTML = `
+      ${extra}
+      <div><b>問題：</b><span class="pill">${current.root}</span> から <span class="pill">${currentInterval.degree}</span> 上</div>
+      <div><b>答え：</b><span class="pill ok">${noteLabel(current.intervalAnswer)}</span></div>
+      <div class="small">例：C の 3度は E。C の b3 は Eb。C の b7 は Bb。</div>
+    `;
+    ans.className="answer show";
+    return;
+  }
+
+  let thirdSeventh="";
+  if(current.q.ints.length>=4){
+    const third=current.notes[1], seventh=current.notes[3];
+    thirdSeventh=`<div><span class="pill ok">3rd: ${noteLabel(third)}</span><span class="pill ok">7th: ${noteLabel(seventh)}</span></div>`;
+  }
+  ans.innerHTML = `
+    ${extra}
+    <div><b>コード：</b>${current.name}</div>
+    <div><b>度数：</b>${current.q.degrees.map(d=>`<span class="pill">${d}</span>`).join("")}</div>
+    ${degreeExplanationHtml()}
+    <div><b>構成音：</b>${current.notes.map(n=>`<span class="pill">${noteLabel(n)}</span>`).join("")}</div>
+    ${thirdSeventh}
+    <div class="small">異名同音は実用寄りに表示しています。例：Gbm7 は理論上 Gb Bbb Db Fb、実用上は F# A C# E と考えてOK。</div>
+  `;
+  ans.className="answer show";
+}
+
+function parseChordName(name){
+  const m = name.match(/^([A-G](?:b|#)?)(.*)$/);
+  if(!m) return null;
+  const root = m[1];
+  const sym = m[2];
+  const q = qualities.find(x => x.sym.toLowerCase() === sym.toLowerCase());
+  if(!q) return null;
+  return {root, q, name: chordName(root,q), notes: notes(root,q)};
+}
+
+function checkReverse(){
+  const v=document.getElementById("reverseInput").value.trim().replace(/\s/g,"");
+  const ok=v.toLowerCase()===current.name.toLowerCase();
+  sessionStats.total++;
+  if(ok) sessionStats.correct++;
+  if(ok) correct++;
+  document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
+
+  let extra = "";
+  const parsed = parseChordName(v);
+  if(!ok && parsed){
+    extra = `
+      <div><b>あなたが打ち込んだコード：</b><span class="pill warn">${parsed.name}</span></div>
+      <div><b>${parsed.name} の構成音：</b>${parsed.notes.map(x=>`<span class="pill">${noteLabel(x)}</span>`).join("")}</div>
+      ${diffHtml(parsed.notes, current.notes)}
+    `;
+  } else if(!ok && v){
+    extra = `<div><b>あなたが打ち込んだコード：</b><span class="pill warn">${v}</span></div>
+      <div class="small">このコード名はまだアプリ側で解析できませんでした。</div>`;
+  }
+
+  showAnswer(`<div class="${ok?'pill ok':'pill bad'}">${ok?'正解！':'惜しい！'}</div>${extra}`);
+  showExplanationInChoiceArea();
+}
+
+function checkEar(sym){
+  const ok=sym===current.q.sym;
+  sessionStats.total++;
+  if(ok) sessionStats.correct++;
+  if(ok) correct++;
+  document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
+  showAnswer(`<div class="${ok?'pill ok':'pill bad'}">${ok?'正解！':'惜しい！'}</div>`);
+  showExplanationInChoiceArea();
+}
+
+function freq(note, octave=4){
+  const i=idx(note);
+  const midi=60+i+(octave-4)*12;
+  return 440*Math.pow(2,(midi-69)/12);
+}
+function playSingleNote(note){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const t=ctx.currentTime;
+  const osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type="sine"; osc.frequency.value=freq(note,4);
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(0.14,t+0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001,t+0.45);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t); osc.stop(t+0.5);
+}
+
+function playChord(){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const t=ctx.currentTime;
+  current.notes.forEach((n,k)=>{
+    const osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type="sine"; osc.frequency.value=freq(n,4+(k>1?1:0));
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(0.16,t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001,t+1.4);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t); osc.stop(t+1.5);
+  });
+}
+nextQuestion();
+</script>
+</body>
+</html>
