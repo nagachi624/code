@@ -18,12 +18,16 @@
     .startScreen{display:block}
     .practiceScreen{display:none}
     .dailyMenuScreen{display:none}
+    .accidentalMenuScreen{display:none}
     body.practice .startScreen{display:none}
     body.practice .practiceScreen{display:block}
     body.daily-menu .startScreen{display:none}
     body.daily-menu .dailyMenuScreen{display:block}
+    body.accidental-menu .startScreen{display:none}
+    body.accidental-menu .dailyMenuScreen{display:none}
+    body.accidental-menu .accidentalMenuScreen{display:block}
     .startButtons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
-    .startButtons button{min-height:64px;font-size:17px}
+    .startButtons button{min-height:72px;font-size:16px;line-height:1.2}
     .topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
     .backBtn{background:#2b313d}
     .resultModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:10;align-items:center;justify-content:center;padding:18px}
@@ -56,6 +60,8 @@
     .qualityGroup{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
     .qualityGroup button{font-size:13px;padding:12px 6px}
     .qualityGroup button.on{background:var(--accent);color:#07101f}
+    .earLevelBox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:10px}
+    .earLevelBox button.on{background:var(--accent);color:#07101f}
     .qualityPreview{display:none}
     
     .qualityGrid button{font-size:13px;padding:12px 6px}
@@ -71,20 +77,21 @@
     .footer{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}
     .miniTabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
     .miniTabs button{font-size:13px;padding:10px}
-    .pianoWrap{width:100%;overflow-x:auto;padding:12px 0 4px}
+    .pianoWrap{width:100%;overflow-x:auto;padding:12px 0 4px;-webkit-overflow-scrolling:touch}
     .piano{
       --white-count:8;
-      --black-w:clamp(30px,7vw,46px);
+      --black-w:clamp(38px,9.5vw,54px);
       position:relative;
-      height:150px;
-      width:min(100%,680px);
-      min-width:300px;
+      height:180px;
+      width:100%;
+      min-width:390px;
+      max-width:760px;
       margin:0 auto;
     }
-    .whiteKeys{display:grid;grid-template-columns:repeat(8,1fr);height:150px;width:100%}
-    .whiteKey{position:relative;background:#f4f4f4;color:#111;border:1px solid #111;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-weight:800;user-select:none;touch-action:manipulation}
+    .whiteKeys{display:grid;grid-template-columns:repeat(8,1fr);height:180px;width:100%}
+    .whiteKey{position:relative;background:#f4f4f4;color:#111;border:1px solid #111;border-radius:0 0 9px 9px;display:flex;align-items:flex-end;justify-content:center;padding:0 2px 10px;font-weight:800;user-select:none;touch-action:manipulation;font-size:clamp(12px,3.2vw,16px);line-height:1.05;text-align:center;white-space:normal;word-break:keep-all;overflow:hidden}
     .whiteKey.selected{background:#9ee6ad}
-    .blackKey{position:absolute;top:0;width:var(--black-w);height:92px;background:#111;color:#fff;border:1px solid #333;border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;font-size:11px;font-weight:800;z-index:2;user-select:none;touch-action:manipulation;transform:translateX(-50%)}
+    .blackKey{position:absolute;top:0;width:var(--black-w);height:112px;background:#111;color:#fff;border:1px solid #333;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding:0 2px 8px;font-size:clamp(10px,2.55vw,12px);line-height:1.05;text-align:center;white-space:normal;font-weight:800;z-index:2;user-select:none;touch-action:manipulation;transform:translateX(-50%);overflow:hidden}
     .blackKey.selected{background:#69a7ff;color:#07101f}
     .black-cs{left:calc(100% / var(--white-count) * 1)}
     .black-ds{left:calc(100% / var(--white-count) * 2)}
@@ -96,6 +103,10 @@
       .question{font-size:42px}
       .choices{grid-template-columns:1fr}
       .buttonGrid,.degreeGrid,.qualityGrid,.qualityGroup{grid-template-columns:repeat(3,1fr)}
+      .piano{min-width:430px;height:190px}
+      .whiteKeys{height:190px}
+      .blackKey{height:118px}
+      .pianoWrap{margin-left:-4px;margin-right:-4px}
     }
   </style>
 </head>
@@ -115,7 +126,7 @@
         <button onclick="startMode('billy')">3rd・7th</button>
         <button onclick="startMode('reverse')">逆引き</button>
         <button onclick="startMode('ear')">耳トレ</button>
-      </div>
+</div>
     </div>
   </div>
 
@@ -127,15 +138,31 @@
       <div class="big">毎日5分</div>
       <div class="small">練習したいモードを選んでください。</div>
       <div class="startButtons">
-        <button onclick="startDailyType('view')">見る練習</button>
-        <button onclick="startDailyType('degree')">度数で回答</button>
-        <button onclick="startDailyType('note')">実音で回答</button>
-        <button onclick="startDailyType('piano')">ピアノで回答</button>
-        <button onclick="startDailyType('interval')">度数→実音ボタン</button>
-        <button onclick="startDailyType('intervalPiano')">度数→実音ピアノ</button>
-        <button onclick="startDailyType('intervalFixed')">度数固定ボタン</button>
-        <button onclick="startDailyType('intervalFixedPiano')">度数固定ピアノ</button>
+        <button onclick="startDailyType('degree')">構成度数</button>
         <button onclick="startDailyType('quality')">度数→コード</button>
+
+        <button onclick="startDailyType('note')">構成音</button>
+        <button onclick="startDailyType('piano')">構成音<br><span class="small">(鍵盤)</span></button>
+
+        <button onclick="startDailyType('interval')">度数→実音</button>
+        <button onclick="startDailyType('intervalPiano')">度数→実音<br><span class="small">(鍵盤)</span></button>
+
+        <button onclick="startDailyType('intervalFixed')">度数固定</button>
+        <button onclick="startDailyType('intervalFixedPiano')">度数固定<br><span class="small">(鍵盤)</span></button>
+</div>
+    </div>
+  </div>
+
+  <div id="accidentalMenuScreen" class="accidentalMenuScreen">
+    <div class="card">
+      <div class="topBar">
+        <button class="backBtn" onclick="backToDailyMenu()">← 戻る</button>
+      </div>
+      <div class="big">♭/♯の出題</div>
+      <div class="small">まずは基礎音程を固めたい場合は「なし」。慣れてきたら「あり」で全12キー練習。</div>
+      <div class="startButtons">
+        <button onclick="startDailyWithAccidentals('none')">♭/♯なし<br><span class="small">C D E F G A B中心</span></button>
+        <button onclick="startDailyWithAccidentals('with')">♭/♯あり<br><span class="small">全12キー</span></button>
       </div>
     </div>
   </div>
@@ -151,13 +178,13 @@
 
     <div class="card">
       <div id="dailySubMode" class="miniTabs">
-      <button id="dailyViewBtn" class="active" onclick="setDailyType('view')">見る練習</button>
-      <button id="dailyDegreeBtn" onclick="setDailyType('degree')">度数で回答</button>
-      <button id="dailyNoteBtn" onclick="setDailyType('note')">実音で回答</button>
-      <button id="dailyPianoBtn" onclick="setDailyType('piano')">ピアノで回答</button>
-      <button id="dailyIntervalBtn" onclick="setDailyType('interval')">度数→実音ボタン</button>
+      <button id="dailyViewBtn" class="active" onclick="setDailyType('view')">構成度数</button>
+      <button id="dailyDegreeBtn" onclick="setDailyType('degree')">構成度数</button>
+      <button id="dailyNoteBtn" onclick="setDailyType('note')">構成音</button>
+      <button id="dailyPianoBtn" onclick="setDailyType('piano')">構成音<br><span class="small">(鍵盤)</span></button>
+      <button id="dailyIntervalBtn" onclick="setDailyType('interval')">度数→実音</button>
       <button id="dailyIntervalPianoBtn" onclick="setDailyType('intervalPiano')">度数→実音ピアノ</button>
-      <button id="dailyIntervalFixedBtn" onclick="setDailyType('intervalFixed')">度数固定ボタン</button>
+      <button id="dailyIntervalFixedBtn" onclick="setDailyType('intervalFixed')">度数固定</button>
       <button id="dailyIntervalFixedPianoBtn" onclick="setDailyType('intervalFixedPiano')">度数固定ピアノ</button>
       <button id="dailyQualityBtn" onclick="setDailyType('quality')">度数→コード</button>
     </div>
@@ -178,14 +205,6 @@
     </div>
     <div class="answer" id="answer"></div>
     <div id="resultArea"></div>
-    </div>
-  </div>
-
-  <div id="aboutCard" class="card">
-    <div class="big">狙い</div>
-    <div class="small">
-      Don't Let Me Down などで <b>E G# B D</b> が鳴った瞬間に <b>E7</b>、さらに <b>3rd = G# / 7th = D</b> と見える状態を目指す。
-      ロック、ソウル、R&B、ビートルズ系の鍵盤では、ルート + 3rd + 7th の理解がリターン大。
     </div>
   </div>
 
@@ -304,6 +323,26 @@ function qualityLabel(sym){
   return found ? found.label : sym;
 }
 
+const EAR_LEVELS = {
+  1: {
+    name:"基礎",
+    syms:["","m","7","maj7","m7"]
+  },
+  2: {
+    name:"実戦",
+    syms:["","m","7","maj7","m7","sus2","sus4","6","m6"]
+  },
+  3: {
+    name:"発展",
+    syms:["","m","7","maj7","m7","sus2","sus4","6","m6","dim","aug","m7b5","dim7","7sus4","add9","madd9","9","m9","maj9"]
+  }
+};
+
+function earQualities(){
+  const syms = EAR_LEVELS[earLevel].syms;
+  return qualities.filter(q => syms.includes(q.sym));
+}
+
 const QUALITY_BASE_BUTTONS = [
   {label:"Maj", value:""},
   {label:"Min", value:"m"},
@@ -384,12 +423,14 @@ function selectedQualitySym(){
   return makeQualitySym(qualitySelection.base, qualitySelection.adds);
 }
 
-let mode="daily", dailyType="view", questionType="view", current=null, currentInterval=null, fixedIntervalDegree="3", count=0, correct=0, selected=[];
+let mode="daily", dailyType="view", questionType="view", current=null, currentInterval=null, fixedIntervalDegree="3", dailyAccidentalMode="with", count=0, correct=0, selected=[];
 let qualitySelection = {base:"", adds:[]};
 let mixedStats = {total:0, correct:0};
 let reviewMistakes = [];
 let sessionStats = {total:0, correct:0};
 let practiceStarted = false;
+let audioCtx = null;
+let earLevel = 1;
 
 function norm(n){ return ENHARMONIC[n] || n; }
 function idx(root){ return NOTE_SHARP.indexOf(norm(root)); }
@@ -397,23 +438,50 @@ function notes(root, q){ return q.ints.map(i => NOTE_SHARP[(idx(root)+i+12)%12])
 function noteFromInterval(root, interval){ return NOTE_SHARP[(idx(root)+interval+12)%12]; }
 function chordName(root,q){ return root + q.sym; }
 function noteLabel(note){ return NOTE_LABELS[note] || NOTE_LABELS[norm(note)] || note; }
+function pianoLabel(note){
+  const labels = {
+    "C":"C","D":"D","E":"E","F":"F","G":"G","A":"A","B":"B",
+    "Db":"C#<br>Db","Eb":"D#<br>Eb","Gb":"F#<br>Gb","Ab":"G#<br>Ab","Bb":"A#<br>Bb"
+  };
+  return labels[note] || noteLabel(note);
+}
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function availableRoots(){
+  if(mode==="daily" && dailyAccidentalMode==="none"){
+    return ["C","D","E","F","G","A","B"];
+  }
+  return roots;
+}
 function getIntervalByDegree(degree){
   return INTERVAL_QUESTIONS.find(x=>x.degree===degree) || INTERVAL_QUESTIONS.find(x=>x.degree==="3");
 }
 
 function showDailyMenu(){
+  document.body.classList.remove("accidental-menu");
   document.body.classList.add("daily-menu");
 }
 
 function backToHomeFromDailyMenu(){
   document.body.classList.remove("daily-menu");
+  document.body.classList.remove("accidental-menu");
 }
 
 function startDailyType(t){
-  document.body.classList.remove("daily-menu");
   dailyType = t;
   questionType = t;
+  document.body.classList.remove("daily-menu");
+  document.body.classList.add("accidental-menu");
+}
+
+function backToDailyMenu(){
+  document.body.classList.remove("accidental-menu");
+  document.body.classList.add("daily-menu");
+}
+
+function startDailyWithAccidentals(accMode){
+  dailyAccidentalMode = accMode;
+  document.body.classList.remove("accidental-menu");
   startMode("daily");
 }
 
@@ -423,8 +491,10 @@ function startMode(m){
   count = 0;
   correct = 0;
   if(m==="mixed") mixedStats = {total:0, correct:0};
+  document.body.classList.remove("accidental-menu");
   document.body.classList.add("practice");
-  document.getElementById("aboutCard").style.display = "none";
+  
+  if(m==="ear") ensureAudio();
   setMode(m);
 }
 
@@ -446,7 +516,7 @@ function closeResultAndHome(){
   document.getElementById("resultModal").classList.remove("show");
   document.body.classList.remove("practice");
   document.body.classList.remove("daily-menu");
-  document.getElementById("aboutCard").style.display = "";
+  
   practiceStarted = false;
   resetUI();
 }
@@ -455,12 +525,12 @@ function setMode(m){
   mode=m;
   document.getElementById("dailySubMode").style.display = "none";
   document.getElementById("modeLabel").textContent = {
-    daily:"毎日5分",
+    daily:`毎日5分（${dailyAccidentalMode==="none" ? "♭/♯なし" : "♭/♯あり"}）`,
     mixed:"総合練習",
     review:"間違えた問題の復習",
-    billy:"3rd・7th特化",
-    reverse:"構成音 → コード名",
-    ear:"コードタイプを聴き分け"
+    billy:"3rd・7th",
+    reverse:"逆引き",
+    ear:"耳トレ"
   }[m];
   nextQuestion();
 }
@@ -490,7 +560,7 @@ function setDailyType(t){
 }
 
 function makeQuestion(){
-  const root=pick(roots);
+  const root=pick(availableRoots());
   const q=pick(mode==="billy" ? qualities.filter(x=>x.ints.length>=4) : qualities);
   return {root,q,name:chordName(root,q),notes:notes(root,q)};
 }
@@ -601,7 +671,7 @@ function nextQuestion(){
     }
 
     if(dailyType==="view"){
-      document.getElementById("prompt").textContent="問題：このコードの度数と構成音は？";
+      document.getElementById("prompt").textContent="見る：このコードの度数と構成音は？";
     } else if(dailyType==="degree"){
       document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "このコードの度数を順番に選ぼう";
       makeButtons(DEGREE_BUTTONS, "degree");
@@ -614,7 +684,7 @@ function nextQuestion(){
     } else if(dailyType==="interval"){
       if(mode !== "review"){
         currentInterval = pick(INTERVAL_QUESTIONS);
-        current.root = pick(roots);
+        current.root = pick(availableRoots());
         current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
       }
       document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "ルートから指定された度数上の実音は？";
@@ -623,7 +693,7 @@ function nextQuestion(){
     } else if(dailyType==="intervalPiano"){
       if(mode !== "review"){
         currentInterval = pick(INTERVAL_QUESTIONS);
-        current.root = pick(roots);
+        current.root = pick(availableRoots());
         current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
       }
       document.getElementById("prompt").textContent = (mode==="mixed" ? "総合練習：" : mode==="review" ? "復習：" : "") + "鍵盤で、指定された度数上の実音を押そう";
@@ -631,7 +701,7 @@ function nextQuestion(){
       makePiano();
     } else if(dailyType==="intervalFixed"){
       currentInterval = getIntervalByDegree(fixedIntervalDegree);
-      current.root = pick(roots);
+      current.root = pick(availableRoots());
       current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
       document.getElementById("prompt").textContent = `度数固定：${fixedIntervalDegree}度の実音をボタンで答えよう`;
       document.getElementById("question").innerHTML=`${makeFixedIntervalChooser()}<div style="margin-top:14px">${current.root} <span style="font-size:28px;color:var(--muted)">${currentInterval.degree}</span></div>`;
@@ -639,7 +709,7 @@ function nextQuestion(){
       document.getElementById("checkBtn").style.display="none";
     } else if(dailyType==="intervalFixedPiano"){
       currentInterval = getIntervalByDegree(fixedIntervalDegree);
-      current.root = pick(roots);
+      current.root = pick(availableRoots());
       current.intervalAnswer = noteFromInterval(current.root, currentInterval.int);
       document.getElementById("prompt").textContent = `度数固定：${fixedIntervalDegree}度の実音を鍵盤で答えよう`;
       document.getElementById("question").innerHTML=`${makeFixedIntervalChooser()}<div style="margin-top:14px">${current.root} <span style="font-size:28px;color:var(--muted)">${currentInterval.degree}</span></div>`;
@@ -660,16 +730,16 @@ function nextQuestion(){
     document.getElementById("inputArea").innerHTML='<input id="reverseInput" placeholder="例：C7">';
     document.getElementById("choiceArea").innerHTML='<button onclick="checkReverse()">判定</button>';
   } else if(mode==="ear"){
-    const qs=qualities.filter(x=>["7","maj7","m7"].includes(x.sym));
-    current={root:pick(roots),q:pick(qs)};
+    const qs=earQualities();
+    current={root:pick(availableRoots()),q:pick(qs)};
     current.name=chordName(current.root,current.q); current.notes=notes(current.root,current.q);
-    document.getElementById("prompt").textContent="問題：鳴ったコードタイプは？";
-    document.getElementById("question").textContent="♪";
+    document.getElementById("prompt").textContent=`耳トレ：コードタイプを聴き分けよう`;
+    document.getElementById("question").innerHTML=`♪ ${renderEarLevelButtons()}`;
+    const choices = qs.map(q => `<button onclick="checkEar('${q.sym}')">${qualityLabel(q.sym)}</button>`).join("");
     document.getElementById("choiceArea").innerHTML=`
-      <button onclick="playChord()">鳴らす</button>
-      <button onclick="checkEar('maj7')">Major7</button>
-      <button onclick="checkEar('m7')">Minor7</button>
-      <button onclick="checkEar('7')">Dominant7</button>`;
+      <button onclick="playChord()">鳴らす / 音を有効化</button>
+      <div class="qualityGrid" style="width:100%">${choices}</div>`;
+    setTimeout(()=>playChord(), 100);
   }
 }
 
@@ -728,12 +798,12 @@ function makePiano(){
 
   const whites = PIANO_WHITE.map((n,i)=>{
     const idNote = i===7 ? "C" : n;
-    const label = noteLabel(idNote);
+    const label = pianoLabel(idNote);
     return `<div class="whiteKey" data-note="${idNote}" onclick="togglePiano('${idNote}')">${label}</div>`;
   }).join("");
 
   const blacks = PIANO_BLACKS.map(k =>
-    `<div class="blackKey ${k.cls}" data-note="${k.note}" onclick="togglePiano('${k.note}')">${noteLabel(k.note)}</div>`
+    `<div class="blackKey ${k.cls}" data-note="${k.note}" onclick="togglePiano('${k.note}')">${pianoLabel(k.note)}</div>`
   ).join("");
 
   document.getElementById("choiceArea").innerHTML = `
@@ -1204,13 +1274,34 @@ function checkEar(sym){
   showExplanationInChoiceArea();
 }
 
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  }
+  if(audioCtx.state === "suspended"){
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function setEarLevel(level){
+  earLevel = level;
+  nextQuestion();
+}
+
+function renderEarLevelButtons(){
+  return `<div class="earLevelBox">
+    ${[1,2,3].map(l => `<button class="${earLevel===l?'on':''}" onclick="setEarLevel(${l})">Lv.${l}<br><span class="small">${EAR_LEVELS[l].name}</span></button>`).join("")}
+  </div>`;
+}
+
 function freq(note, octave=4){
   const i=idx(note);
   const midi=60+i+(octave-4)*12;
   return 440*Math.pow(2,(midi-69)/12);
 }
 function playSingleNote(note){
-  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const ctx=ensureAudio();
   const t=ctx.currentTime;
   const osc=ctx.createOscillator(), gain=ctx.createGain();
   osc.type="sine"; osc.frequency.value=freq(note,4);
@@ -1222,16 +1313,17 @@ function playSingleNote(note){
 }
 
 function playChord(){
-  const ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const t=ctx.currentTime;
+  const ctx=ensureAudio();
+  const t=ctx.currentTime + 0.02;
   current.notes.forEach((n,k)=>{
     const osc=ctx.createOscillator(), gain=ctx.createGain();
-    osc.type="sine"; osc.frequency.value=freq(n,4+(k>1?1:0));
-    gain.gain.setValueAtTime(0,t);
-    gain.gain.linearRampToValueAtTime(0.16,t+0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001,t+1.4);
+    osc.type="triangle";
+    osc.frequency.value=freq(n,4+(k>1?1:0));
+    gain.gain.setValueAtTime(0.0001,t);
+    gain.gain.exponentialRampToValueAtTime(0.13,t+0.03);
+    gain.gain.exponentialRampToValueAtTime(0.001,t+1.35);
     osc.connect(gain).connect(ctx.destination);
-    osc.start(t); osc.stop(t+1.5);
+    osc.start(t); osc.stop(t+1.45);
   });
 }
 nextQuestion();
