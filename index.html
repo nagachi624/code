@@ -117,12 +117,12 @@
 <body>
 <div class="wrap">
   <h1>Chord Trainer Pro</h1>
-  <div class="sub">コード名を見て実際に弾けるようになるための練習アプリ。特に <b>3rd と 7th</b> を重視。</div>
+  
 
   <div id="startScreen" class="startScreen">
     <div class="card">
       <div class="big">練習を選ぶ</div>
-      <div class="small">モードを選ぶと、問題画面だけに切り替わります。</div>
+      
       <div class="startButtons">
         <button onclick="showDailyMenu()">毎日5分</button>
         <button onclick="startMode('mixed')">総合練習</button>
@@ -227,7 +227,7 @@
       <button id="checkBtn" onclick="checkAnswer()" style="display:none">判定</button>
       <button onclick="revealAnswerInChoiceArea()">答えを見る</button>
       <button onclick="nextQuestion()">次の問題</button>
-      <button id="clearBtn" onclick="clearSelected()" style="display:none">選択クリア</button>
+      <button id="clearBtn" onclick="clearSelected()" style="display:none">← 1つ戻る</button>
     </div>
     <div class="answer" id="answer"></div>
     <div id="resultArea"></div>
@@ -244,7 +244,7 @@
     </div>
   </div>
 
-  <div class="footer">GitHub Pages用：このファイル名を index.html にしてアップロード</div>
+  <div class="footer">v2.3.0<br><br>© nagachi</div>
 </div>
 
 <script>
@@ -996,9 +996,27 @@ function displayToken(x){
 }
 
 function clearSelected(){
-  selected=[];
-  qualitySelection = {base:"", adds:[]};
-  document.querySelectorAll("[data-note]").forEach(el=>el.classList.remove("selected"));
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+
+  if(t==="quality"){
+    if(qualitySelection.adds.length){
+      qualitySelection.adds.pop();
+    } else {
+      qualitySelection.base = "";
+    }
+    updateQualityPreview && typeof updateQualityPreview === "function" ? updateQualityPreview() : null;
+    updateSelectedBox();
+    return;
+  }
+
+  if(selected.length){
+    selected.pop();
+  }
+
+  document.querySelectorAll("[data-note]").forEach(el=>{
+    el.classList.toggle("selected", selected.map(norm).includes(norm(el.dataset.note)));
+  });
+
   updateSelectedBox();
 }
 
@@ -1284,6 +1302,18 @@ function checkAnswer(){
 
   document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
 
+  if(ok){
+    document.getElementById("choiceArea").style.display = "none";
+    document.getElementById("explanationArea").innerHTML = `<div class="instantFeedback ok">正解！</div>`;
+    document.getElementById("explanationArea").className = "answer show";
+    document.getElementById("answer").innerHTML = "";
+    document.getElementById("answer").className = "answer";
+    document.getElementById("checkBtn").style.display = "none";
+    document.getElementById("clearBtn").style.display = "none";
+    showResult();
+    return;
+  }
+
   const userHtml = questionType==="quality"
     ? `<span class="pill">${qualityLabel(selectedQualitySym())}</span>`
     : (selected.map(x=>`<span class="pill">${displayToken(x)}</span>`).join("") || "未選択");
@@ -1294,7 +1324,7 @@ function checkAnswer(){
     return `<span class="pill ok">${displayToken(x)}</span>`;
   }).join("");
 
-  showAnswer(`<div class="${ok?'pill ok':'pill bad'}">${ok?'正解！':'惜しい！'}</div>
+  showAnswer(`<div class="pill bad">惜しい！</div>
     <div><b>あなたの答え：</b>${userHtml}</div>
     <div><b>正解：</b>${correctHtml}</div>
     ${userChordInsight(expected, ok)}
@@ -1407,20 +1437,27 @@ function checkReverse(){
   if(ok) correct++;
   document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
 
+  if(ok){
+    document.getElementById("choiceArea").style.display = "none";
+    document.getElementById("explanationArea").innerHTML = `<div class="instantFeedback ok">正解！</div>`;
+    document.getElementById("explanationArea").className = "answer show";
+    return;
+  }
+
   let extra = "";
   const parsed = parseChordName(v);
-  if(!ok && parsed){
+  if(parsed){
     extra = `
       <div><b>あなたが打ち込んだコード：</b><span class="pill warn">${parsed.name}</span></div>
       <div><b>${parsed.name} の構成音：</b>${parsed.notes.map(x=>`<span class="pill">${noteLabel(x)}</span>`).join("")}</div>
       ${diffHtml(parsed.notes, current.notes)}
     `;
-  } else if(!ok && v){
+  } else if(v){
     extra = `<div><b>あなたが打ち込んだコード：</b><span class="pill warn">${v}</span></div>
       <div class="small">このコード名はまだアプリ側で解析できませんでした。</div>`;
   }
 
-  showAnswer(`<div class="${ok?'pill ok':'pill bad'}">${ok?'正解！':'惜しい！'}</div>${extra}`);
+  showAnswer(`<div class="pill bad">惜しい！</div>${extra}`);
   showExplanationInChoiceArea();
 }
 
@@ -1430,7 +1467,15 @@ function checkEar(sym){
   if(ok) sessionStats.correct++;
   if(ok) correct++;
   document.getElementById("scoreLabel").textContent = `${count-1}問 / 正解${correct}`;
-  showAnswer(`<div class="${ok?'pill ok':'pill bad'}">${ok?'正解！':'惜しい！'}</div>`);
+
+  if(ok){
+    document.getElementById("choiceArea").style.display = "none";
+    document.getElementById("explanationArea").innerHTML = `<div class="instantFeedback ok">正解！</div>`;
+    document.getElementById("explanationArea").className = "answer show";
+    return;
+  }
+
+  showAnswer(`<div class="pill bad">惜しい！</div>`);
   showExplanationInChoiceArea();
 }
 
