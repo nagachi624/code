@@ -20,6 +20,7 @@
     .dailyMenuScreen{display:none}
     .accidentalMenuScreen{display:none}
     .scaleMenuScreen{display:none}
+    .scaleAnswerMenuScreen{display:none}
     body.practice .startScreen{display:none}
     body.practice .practiceScreen{display:block}
     body.daily-menu .startScreen{display:none}
@@ -30,6 +31,11 @@
     body.scale-menu .startScreen{display:none}
     body.scale-menu .dailyMenuScreen{display:none}
     body.scale-menu .scaleMenuScreen{display:block}
+    body.scale-answer-menu .startScreen{display:none}
+    body.scale-answer-menu .dailyMenuScreen{display:none}
+    body.scale-answer-menu .accidentalMenuScreen{display:none}
+    body.scale-answer-menu .scaleMenuScreen{display:none}
+    body.scale-answer-menu .scaleAnswerMenuScreen{display:block}
     .startButtons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
     .startButtons button{min-height:72px;font-size:16px;line-height:1.2}
     .topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -193,6 +199,20 @@
     </div>
   </div>
 
+  <div id="scaleAnswerMenuScreen" class="scaleAnswerMenuScreen">
+    <div class="card">
+      <div class="topBar">
+        <button class="backBtn" onclick="backToAccidentalMenu()">← 戻る</button>
+      </div>
+      <div class="big">実音スケールの解答方法</div>
+      <div class="small">音名ボタンで答えるか、鍵盤で答えるかを選んでください。</div>
+      <div class="startButtons">
+        <button onclick="startScaleWithAnswerMode('button')">ボタンで解答</button>
+        <button onclick="startScaleWithAnswerMode('piano')">鍵盤で解答</button>
+      </div>
+    </div>
+  </div>
+
   <div id="practiceScreen" class="practiceScreen">
     <div class="topBar">
       <button class="backBtn" onclick="finishPractice()">← 戻る</button>
@@ -244,7 +264,7 @@
     </div>
   </div>
 
-  <div class="footer">v2.3.0<br><br>© nagachi</div>
+  <div class="footer">v2.3.1<br><br>© nagachi</div>
 </div>
 
 <script>
@@ -465,6 +485,7 @@ let mixedStats = {total:0, correct:0};
 let reviewMistakes = [];
 let sessionStats = {total:0, correct:0};
 let practiceStarted = false;
+let scaleAnswerMode = "button";
 let audioCtx = null;
 let earLevel = 1;
 
@@ -548,6 +569,23 @@ function startDailyWithAccidentals(accMode){
   dailyAccidentalMode = accMode;
   document.body.classList.remove("accidental-menu");
   document.body.classList.remove("scale-menu");
+
+  if(dailyType==="scaleNotes"){
+    document.body.classList.add("scale-answer-menu");
+    return;
+  }
+
+  startMode("daily");
+}
+
+function backToAccidentalMenu(){
+  document.body.classList.remove("scale-answer-menu");
+  document.body.classList.add("accidental-menu");
+}
+
+function startScaleWithAnswerMode(answerMode){
+  scaleAnswerMode = answerMode;
+  document.body.classList.remove("scale-answer-menu");
   startMode("daily");
 }
 
@@ -559,6 +597,7 @@ function startMode(m){
   if(m==="mixed") mixedStats = {total:0, correct:0};
   document.body.classList.remove("accidental-menu");
   document.body.classList.remove("scale-menu");
+  document.body.classList.remove("scale-answer-menu");
   document.body.classList.add("practice");
   
   if(m==="ear") ensureAudio();
@@ -583,6 +622,7 @@ function closeResultAndHome(){
   document.getElementById("resultModal").classList.remove("show");
   document.body.classList.remove("practice");
   document.body.classList.remove("daily-menu");
+  document.body.classList.remove("scale-answer-menu");
   
   practiceStarted = false;
   resetUI();
@@ -786,9 +826,15 @@ function nextQuestion(){
       currentScale = scaleById(scaleType);
       current.root = pick(availableRoots());
       current.scaleAnswer = scaleNotes(current.root, currentScale);
-      document.getElementById("prompt").textContent = "実音スケール：音名を順番に答えよう";
+      document.getElementById("prompt").textContent = scaleAnswerMode==="piano"
+        ? "実音スケール：鍵盤で順番に押そう"
+        : "実音スケール：音名を順番に答えよう";
       document.getElementById("question").innerHTML=`${current.root}${currentScale.suffix}`;
-      makeButtons(NOTE_BUTTONS, "note");
+      if(scaleAnswerMode==="piano"){
+        makePiano();
+      } else {
+        makeButtons(NOTE_BUTTONS, "note");
+      }
     } else if(dailyType==="scaleDegrees"){
       currentScale = pick(SCALES);
       document.getElementById("prompt").textContent = "度数スケール：度数を順番に答えよう";
@@ -898,6 +944,16 @@ function makePiano(){
 
 function togglePiano(note){
   if(answerFixedInterval(note)) return;
+
+  const t = (mode==="daily" || mode==="mixed" || mode==="review") ? questionType : dailyType;
+
+  if(t==="scaleNotes" && scaleAnswerMode==="piano"){
+    selected.push(note);
+    playSingleNote(note);
+    updateSelectedBox();
+    return;
+  }
+
   const n = norm(note);
   const exists = selected.map(norm).includes(n);
   if(exists){
