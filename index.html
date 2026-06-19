@@ -21,6 +21,10 @@
     .accidentalMenuScreen{display:none}
     .scaleMenuScreen{display:none}
     .scaleAnswerMenuScreen{display:none}
+    .flashcardMenuScreen{display:none}
+    .flashcardScaleMenuScreen{display:none}
+    .flashcardChordMenuScreen{display:none}
+    .flashcardPracticeScreen{display:none}
     body.practice .startScreen{display:none}
     body.practice .practiceScreen{display:block}
     body.daily-menu .startScreen{display:none}
@@ -36,6 +40,16 @@
     body.scale-answer-menu .accidentalMenuScreen{display:none}
     body.scale-answer-menu .scaleMenuScreen{display:none}
     body.scale-answer-menu .scaleAnswerMenuScreen{display:block}
+    body.flashcard-menu .startScreen{display:none}
+    body.flashcard-menu .flashcardMenuScreen{display:block}
+    body.flashcard-scale-menu .startScreen{display:none}
+    body.flashcard-scale-menu .flashcardMenuScreen{display:none}
+    body.flashcard-scale-menu .flashcardScaleMenuScreen{display:block}
+    body.flashcard-chord-menu .startScreen{display:none}
+    body.flashcard-chord-menu .flashcardMenuScreen{display:none}
+    body.flashcard-chord-menu .flashcardChordMenuScreen{display:block}
+    body.flashcard-practice .startScreen{display:none}
+    body.flashcard-practice .flashcardPracticeScreen{display:block}
     .startButtons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
     .startButtons button{min-height:72px;font-size:16px;line-height:1.2}
     .topBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -103,6 +117,8 @@
     .whiteKey.selected{background:#9ee6ad}
     .blackKey{position:absolute;top:0;width:var(--black-w);height:112px;background:#111;color:#fff;border:1px solid #333;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding:0 2px 8px;font-size:clamp(10px,2.55vw,12px);line-height:1.05;text-align:center;white-space:normal;font-weight:800;z-index:2;user-select:none;touch-action:manipulation;transform:translateX(-50%);overflow:hidden}
     .blackKey.selected{background:#69a7ff;color:#07101f}
+    .whiteKey.scaleTone{background:#ffd166;color:#111}
+    .blackKey.scaleTone{background:#ffd166;color:#111}
     .black-cs{left:calc(100% / var(--white-count) * 1)}
     .black-ds{left:calc(100% / var(--white-count) * 2)}
     .black-fs{left:calc(100% / var(--white-count) * 4)}
@@ -136,6 +152,7 @@
         <button onclick="startMode('billy')">3rd・7th</button>
         <button onclick="startMode('reverse')">逆引き</button>
         <button onclick="startMode('ear')">耳トレ</button>
+        <button onclick="showFlashcardMenu()">単語帳</button>
 </div>
     </div>
   </div>
@@ -213,6 +230,81 @@
     </div>
   </div>
 
+  <div id="flashcardMenuScreen" class="flashcardMenuScreen">
+    <div class="card">
+      <div class="topBar">
+        <button class="backBtn" onclick="backToHomeFromFlashcard()">← 戻る</button>
+      </div>
+      <div class="big">単語帳</div>
+      <div class="small">覚えたい項目を選んでください。</div>
+      <div class="startButtons">
+        <button onclick="showFlashcardScaleMenu()">スケール</button>
+        <button onclick="showFlashcardChordMenu()">コード</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flashcardScaleMenuScreen" class="flashcardScaleMenuScreen">
+    <div class="card">
+      <div class="topBar">
+        <button class="backBtn" onclick="showFlashcardMenu()">← 戻る</button>
+      </div>
+      <div class="big">スケール単語帳</div>
+      <div class="small">見たいスケールを選んでください。</div>
+      <div class="startButtons">
+        <button onclick="startFlashcardScale('major')">Maj</button>
+        <button onclick="startFlashcardScale('naturalMinor')">Min</button>
+        <button onclick="startFlashcardScale('majorPent')">Majペンタ</button>
+        <button onclick="startFlashcardScale('minorPent')">Minペンタ</button>
+        <button onclick="startFlashcardScale('blues')">ブルース</button>
+        <button onclick="startFlashcardScale('dorian')">ドリアン</button>
+        <button onclick="startFlashcardScale('mixolydian')">ミクソリディアン</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flashcardChordMenuScreen" class="flashcardChordMenuScreen">
+    <div class="card">
+      <div class="topBar">
+        <button class="backBtn" onclick="showFlashcardMenu()">← 戻る</button>
+      </div>
+      <div class="big">コード単語帳</div>
+      <div class="small">見たいコード種類を選んでください。</div>
+      <div class="startButtons">
+        <button onclick="startFlashcardChordRandom()">ランダム</button>
+        <button onclick="startFlashcardChord('')">Maj</button>
+        <button onclick="startFlashcardChord('m')">Min</button>
+        <button onclick="startFlashcardChord('7')">7</button>
+        <button onclick="startFlashcardChord('maj7')">Maj7</button>
+        <button onclick="startFlashcardChord('m7')">m7</button>
+        <button onclick="startFlashcardChord('m7b5')">m7b5</button>
+        <button onclick="startFlashcardChord('dim7')">dim7</button>
+        <button onclick="startFlashcardChord('sus4')">sus4</button>
+        <button onclick="startFlashcardChord('6')">6</button>
+        <button onclick="startFlashcardChord('m6')">m6</button>
+        <button onclick="startFlashcardChord('aug')">aug</button>
+        <button onclick="startFlashcardChord('dim')">dim</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flashcardPracticeScreen" class="flashcardPracticeScreen">
+    <div class="topBar">
+      <button class="backBtn" onclick="backFromFlashcardPractice()">← 戻る</button>
+    </div>
+
+    <div class="card">
+      <div class="modeTitle" id="flashcardModeTitle">単語帳</div>
+      <div class="question" id="flashcardQuestion">Cmaj</div>
+      <div class="row" id="flashcardPianoArea"></div>
+      <div class="answer" id="flashcardAnswer"></div>
+      <div class="row">
+        <button onclick="showFlashcardAnswer()">解答表示</button>
+        <button onclick="nextFlashcardAny()">次へ進む</button>
+      </div>
+    </div>
+  </div>
+
   <div id="practiceScreen" class="practiceScreen">
     <div class="topBar">
       <button class="backBtn" onclick="finishPractice()">← 戻る</button>
@@ -264,7 +356,7 @@
     </div>
   </div>
 
-  <div class="footer">v2.3.1<br><br>© nagachi</div>
+  <div class="footer">v2.5.2<br><br>© nagachi</div>
 </div>
 
 <script>
@@ -486,6 +578,12 @@ let reviewMistakes = [];
 let sessionStats = {total:0, correct:0};
 let practiceStarted = false;
 let scaleAnswerMode = "button";
+let flashcardType = "scale";
+let flashcardScaleType = "major";
+let flashcardRoot = "C";
+let flashcardScale = null;
+let flashcardChordQuality = null;
+let flashcardChordRandom = false;
 let audioCtx = null;
 let earLevel = 1;
 
@@ -522,6 +620,145 @@ function getIntervalByDegree(degree){
   return INTERVAL_QUESTIONS.find(x=>x.degree===degree) || INTERVAL_QUESTIONS.find(x=>x.degree==="3");
 }
 
+
+function showFlashcardChordMenu(){
+  document.body.classList.remove("flashcard-menu","flashcard-scale-menu","flashcard-practice");
+  document.body.classList.add("flashcard-chord-menu");
+}
+
+function startFlashcardChordRandom(){
+  flashcardType = "chord";
+  flashcardChordRandom = true;
+  flashcardChordQuality = null;
+  document.body.classList.remove("flashcard-chord-menu");
+  document.body.classList.add("flashcard-practice");
+  nextFlashcardChord();
+}
+
+function startFlashcardChord(sym){
+  flashcardType = "chord";
+  flashcardChordRandom = false;
+  flashcardChordQuality = qualities.find(q=>q.sym===sym) || qualities[0];
+  document.body.classList.remove("flashcard-chord-menu");
+  document.body.classList.add("flashcard-practice");
+  nextFlashcardChord();
+}
+
+function nextFlashcardChord(){
+  flashcardRoot = pick(roots);
+  const q = flashcardChordRandom ? pick(qualities) : flashcardChordQuality;
+  flashcardChordQuality = q || qualities[0];
+  current = {
+    root: flashcardRoot,
+    q: flashcardChordQuality,
+    name: chordName(flashcardRoot, flashcardChordQuality),
+    notes: notes(flashcardRoot, flashcardChordQuality)
+  };
+  document.getElementById("flashcardModeTitle").textContent = flashcardChordRandom ? "単語帳：コード（ランダム）" : "単語帳：コード";
+  document.getElementById("flashcardQuestion").innerHTML = current.name;
+  document.getElementById("flashcardAnswer").innerHTML = "";
+  document.getElementById("flashcardAnswer").className = "answer";
+  renderFlashcardChordPiano(false);
+}
+
+function renderFlashcardChordPiano(showAnswer=false){
+  const savedSelected = selected;
+  selected = [];
+  makePiano();
+  document.getElementById("flashcardPianoArea").innerHTML = document.getElementById("choiceArea").innerHTML.replace(/onclick="[^"]*"/g, "");
+  document.getElementById("choiceArea").innerHTML = "";
+  selected = savedSelected;
+
+  const answerNotes = current.notes.map(norm);
+  document.querySelectorAll("#flashcardPianoArea [data-note]").forEach(el=>{
+    el.classList.toggle("scaleTone", showAnswer && answerNotes.includes(norm(el.dataset.note)));
+  });
+}
+
+function showFlashcardMenu(){
+  document.body.classList.remove(
+    "practice","daily-menu","accidental-menu","scale-menu","scale-answer-menu",
+    "flashcard-scale-menu","flashcard-chord-menu","flashcard-practice"
+  );
+  document.body.classList.add("flashcard-menu");
+}
+
+function backToHomeFromFlashcard(){
+  document.body.classList.remove("flashcard-menu","flashcard-scale-menu","flashcard-chord-menu","flashcard-practice");
+}
+
+function showFlashcardScaleMenu(){
+  document.body.classList.remove("flashcard-menu","flashcard-chord-menu","flashcard-practice");
+  document.body.classList.add("flashcard-scale-menu");
+}
+
+function startFlashcardScale(scaleId){
+  flashcardType = "scale";
+  flashcardScaleType = scaleId;
+  document.body.classList.remove("flashcard-scale-menu");
+  document.body.classList.add("flashcard-practice");
+  nextFlashcard();
+}
+
+function nextFlashcard(){
+  flashcardScale = scaleById(flashcardScaleType);
+  flashcardRoot = pick(roots);
+  document.getElementById("flashcardModeTitle").textContent = "単語帳：スケール";
+  document.getElementById("flashcardQuestion").innerHTML = `${flashcardRoot}${flashcardScale.suffix}`;
+  document.getElementById("flashcardAnswer").innerHTML = "";
+  document.getElementById("flashcardAnswer").className = "answer";
+  renderFlashcardPiano(false);
+}
+
+function renderFlashcardPiano(showAnswer=false){
+  const savedSelected = selected;
+  selected = [];
+  makePiano();
+  document.getElementById("flashcardPianoArea").innerHTML = document.getElementById("choiceArea").innerHTML.replace(/onclick="[^"]*"/g, "");
+  document.getElementById("choiceArea").innerHTML = "";
+  selected = savedSelected;
+
+  const answerNotes = scaleNotes(flashcardRoot, flashcardScale).map(norm);
+  if(showAnswer){
+    document.querySelectorAll("#flashcardPianoArea [data-note]").forEach(el=>{
+      el.classList.toggle("scaleTone", answerNotes.includes(norm(el.dataset.note)));
+    });
+  } else {
+    document.querySelectorAll("#flashcardPianoArea [data-note]").forEach(el=>{
+      el.classList.remove("scaleTone");
+    });
+  }
+}
+
+
+function nextFlashcardAny(){
+  if(flashcardType==="chord"){
+    nextFlashcardChord();
+  } else {
+    nextFlashcard();
+  }
+}
+
+
+function backFromFlashcardPractice(){
+  document.body.classList.remove("flashcard-practice");
+  if(flashcardType==="chord"){
+    document.body.classList.add("flashcard-chord-menu");
+  } else {
+    document.body.classList.add("flashcard-scale-menu");
+  }
+}
+
+function showFlashcardAnswer(){
+  if(flashcardType==="chord"){
+    renderFlashcardChordPiano(true);
+  } else {
+    renderFlashcardPiano(true);
+  }
+  document.getElementById("flashcardAnswer").innerHTML = "";
+  document.getElementById("flashcardAnswer").className = "answer";
+}
+
 function showDailyMenu(){
   document.body.classList.remove("accidental-menu");
   document.body.classList.remove("scale-menu");
@@ -530,6 +767,7 @@ function showDailyMenu(){
 
 function backToHomeFromDailyMenu(){
   document.body.classList.remove("daily-menu");
+  document.body.classList.remove("flashcard-menu","flashcard-scale-menu","flashcard-chord-menu","flashcard-practice");
   document.body.classList.remove("accidental-menu");
 }
 
